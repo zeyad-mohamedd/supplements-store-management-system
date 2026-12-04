@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+*.pkg
+Analysis-*.toc
+EXE-*.toc
+PKG-*.toc
+PYZ-*.toc
+Tree-*.toc
+base_library.zip
+warn-*.txt
+xref-*.html
+database/*.db
+.vscode/
