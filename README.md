@@ -6,6 +6,8 @@ Built as my Software Engineering course project (third year, Computer & Control 
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue) ![customtkinter](https://img.shields.io/badge/UI-customtkinter-1f6aa5) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57)
 
+![Demo of the app: sign in, add an employee, add a product, dark mode](assets/15-demo.gif)
+
 ## Table of contents
 
 - [Overview](#overview)
