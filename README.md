@@ -187,3 +187,5 @@ On first launch the app creates `database/Test_dbbb.db` and seeds the demo admin
 ## Author
 
 Ziad Mohamed, Computer & Control Systems Engineering graduate (2025).
+
+Connect with me on [LinkedIn](https://www.linkedin.com/in/ziad-mohamed-759a73240).
