@@ -41,8 +41,6 @@ def migrate():
         if "password_hash" not in table_columns(cursor, table):
             cursor.execute(f"ALTER TABLE {table} ADD COLUMN password_hash TEXT")
 
-    # Admin: Password_Admin stays as the account id the other tables point to,
-    # the hash becomes the password that is checked at sign-in.
     cursor.execute("SELECT Admin_User_Name, Password_Admin, password_hash FROM Admin")
     for user_name, password, password_hash in cursor.fetchall():
         if password_hash or password is None:
@@ -52,7 +50,6 @@ def migrate():
         changed += 1
         print(f"Admin {user_name}: password hashed")
 
-    # Employee: the plain password column is emptied once the hash is stored.
     cursor.execute("SELECT Emp_Id, Password, password_hash FROM Employee")
     for emp_id, password, password_hash in cursor.fetchall():
         if password_hash or password is None or str(password) == "":

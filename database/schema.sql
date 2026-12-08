@@ -29,7 +29,6 @@ CREATE TABLE IF NOT EXISTS Employee (
             FOREIGN KEY(Password_Admin) REFERENCES Admin(Password_Admin)
         );
 
--- One row per sale: the invoice it belongs to, the product, the quantity and the money.
 CREATE TABLE IF NOT EXISTS Invoices (
             Invoice_Id          INTEGER PRIMARY KEY AUTOINCREMENT,
             Invoice_Date        TEXT,
@@ -52,7 +51,6 @@ CREATE TABLE IF NOT EXISTS Sales (
             FOREIGN KEY(Emp_Id) REFERENCES Employee(Emp_Id)
         );
 
--- Every add, update and delete, with who did it and when.
 CREATE TABLE IF NOT EXISTS Audit_Log (
             Audit_Id            INTEGER PRIMARY KEY AUTOINCREMENT,
             Action              TEXT,

@@ -16,9 +16,6 @@ ctk.set_appearance_mode("light")
 ctk.set_default_color_theme("blue")
 
 
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""      Create Database       """""""""""""""""""""""""""""""""""""""""""""""""""""""""
-
-
 def create_database():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
@@ -116,8 +113,7 @@ def create_database():
 
 
 def upgrade_database(cursor):
-    """Add the columns the new features need to a database created by an older version.
-    Runs on every start and only touches what is missing, so an existing database keeps its data."""
+    """Add the columns the new features need to a database created by an older version."""
     cursor.execute("PRAGMA table_info(products)")
     product_columns = [row[1] for row in cursor.fetchall()]
     if "Min_Quantity" not in product_columns:
@@ -130,12 +126,7 @@ def upgrade_database(cursor):
             cursor.execute(f"ALTER TABLE {table} ADD COLUMN password_hash TEXT")
 
 
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-
-
-
 def hash_password(password):
-    """bcrypt hash of a password. Only the hash is stored, never the password itself."""
     return bcrypt.hashpw(str(password).encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
@@ -153,12 +144,7 @@ def now_stamp():
 
 
 def read_number_field(text, field_name):
-    """Read a number out of an entry box.
-
-    The ID boxes are plain text so they can be cleared and retyped, which an
-    IntVar cannot do (it throws a TclError traceback on an empty value).
-    Returns (number, None) when the text is a number, or (None, message).
-    """
+    """Read a number from an entry box: (number, None) or (None, message)."""
     value = str(text).strip()
     if value == "":
         return None, f"please enter the {field_name}"
@@ -176,12 +162,8 @@ def log_action(cursor, action, table_name, record_id, details, user_name, user_r
 
 
 def sell_product(conn, product_id, quantity, emp_id, user_name, user_role):
-    """Sell a quantity of one product: deduct the stock, write the invoice and the sale row, log it.
-
-    All of it runs in one transaction, and the sale is refused when the stock is not enough,
-    so the stock is never deducted for a sale that does not happen.
-    Returns (saved, message, invoice_id, total).
-    """
+    """Sell one product in one transaction: deduct the stock, write the invoice and the sale row, log it.
+    The sale is refused when the stock is not enough. Returns (saved, message, invoice_id, total)."""
     cursor = conn.cursor()
     try:
         cursor.execute("SELECT Product_Name, Price, Quantity FROM products WHERE Product_Id = ?", (product_id,))
@@ -222,7 +204,6 @@ def sell_product(conn, product_id, quantity, emp_id, user_name, user_role):
 
 
 def get_low_stock_products(conn):
-    """Products whose quantity reached their minimum quantity or went below it."""
     cursor = conn.cursor()
     cursor.execute("SELECT Product_Id, Product_Name, Quantity, COALESCE(Min_Quantity, 0) FROM products "
                    "WHERE Quantity <= COALESCE(Min_Quantity, 0) ORDER BY Quantity ASC")
@@ -230,7 +211,6 @@ def get_low_stock_products(conn):
 
 
 def get_sales_total(conn, period):
-    """Number of sales and money taken, for "today" or for the current month."""
     cursor = conn.cursor()
     if period == "today":
         cursor.execute("SELECT COUNT(*), COALESCE(SUM(Total_Price), 0) FROM Sales "
@@ -268,7 +248,6 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH  = os.path.join(BASE_DIR, "database", "Test_dbbb.db")
 
 
-# # # # # # #
 def resource_path(relative_path):
     try:
         base_path = sys._MEIPASS
@@ -276,8 +255,6 @@ def resource_path(relative_path):
         base_path = BASE_DIR
 
     return os.path.join(base_path, relative_path)
-# # # # # # #
-
 
 
 dashboard_img   = ctk.CTkImage(light_image = Image.open(resource_path(os.path.join("assets", "icons", "dashboard_light.png"))), 
@@ -301,8 +278,6 @@ Defult_Height: int = 550
 Defult_Width : int = 950
 
 
-""" Roles """
-
 class admin_role(object):
     def __new__(cls):
         if not hasattr(cls, 'instance'):
@@ -312,8 +287,6 @@ class admin_role(object):
 
 class employee_role:
     pass
-
-
 
 
 class MainApp(ctk.CTk):
@@ -327,12 +300,10 @@ class MainApp(ctk.CTk):
         self.current_role = ""
 
 
-        """ signin Frames """
         self.signin_form                = ctk.CTkFrame(self, fg_color = "transparent")
         self.signin_form.place(relx = 0.5, rely = 0.5, anchor = "center")
 
 
-        """ admin Frame """
         self.admin_dashboard_frame          = ctk.CTkFrame(self, fg_color = "transparent")
 
         self.admin_left_frame               = ctk.CTkFrame(self.admin_dashboard_frame)
@@ -347,7 +318,6 @@ class MainApp(ctk.CTk):
         self.admin_low_stock_frame          = ctk.CTkFrame(self.admin_dashboard_frame, fg_color = "transparent")
 
         
-        """ employee Frame """
         self.employee_dashboard_frame   = ctk.CTkFrame(self, fg_color = "transparent")
 
         self.employee_left_frame        = ctk.CTkFrame(self.employee_dashboard_frame)
@@ -361,9 +331,6 @@ class MainApp(ctk.CTk):
         self.employee_low_stock_frame   = ctk.CTkFrame(self.employee_dashboard_frame, fg_color = "transparent")
 
 
-
-
-        #### signin form widgets ####
         self.signin_welcome     = ctk.CTkLabel(self.signin_form, 
                                             text = "Welcome back ...", 
                                             font = ("Arial", 24, "bold"))
@@ -388,9 +355,6 @@ class MainApp(ctk.CTk):
         self.sign_in_button.pack(pady = (20, 10))
 
 
-
-        #### Admin dashboard frame widgets ####
-        """ Admin (Left Frame) """
         self.left_main_label        = ctk.CTkLabel(self.admin_left_frame, 
                                             text     = "   Admin Dashboard",
                                             font     = ctk.CTkFont(size = 15),
@@ -492,7 +456,6 @@ class MainApp(ctk.CTk):
                                             text = "Back",
                                             font = ctk.CTkFont(size = 15, weight = "bold"),
                                             command = self.back_to_signin_admin)
-        # self.back_button.grid(row = 7, column = 0)
         self.switch_appearance      = ctk.CTkSwitch(self.admin_left_frame, 
                                             text = "Dark Mode", 
                                             onvalue = 1,
@@ -501,7 +464,6 @@ class MainApp(ctk.CTk):
         self.switch_appearance.grid(row = 10, column = 0, padx = 20, pady = 20, sticky = "s")
 
 
-        """ Admin add employee frame """
         self.space                      = ctk.CTkLabel(self.admin_add_employee_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2, pady = 20)
         
@@ -549,7 +511,6 @@ class MainApp(ctk.CTk):
         self.add_employee_button.grid(row = 9, columnspan = 2, padx = 20, pady = 20, sticky = "s")
 
         
-        #### Update employee Frame ####
         self.space                  = ctk.CTkLabel(self.admin_update_emp_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2, pady = 30)
         self.employee_id_label      = ctk.CTkLabel(self.admin_update_emp_frame, text = "Employee ID")
@@ -586,7 +547,6 @@ class MainApp(ctk.CTk):
         self.update_button.grid(row = 7, column = 0, columnspan = 2, padx = (40, 0), pady = (15, 30))
 
 
-        #### Delete employee Frame ####
         self.space                  = ctk.CTkLabel(self.admin_delete_emp_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2, pady = 50)
         self.emp_id_del = ctk.StringVar()
@@ -601,7 +561,6 @@ class MainApp(ctk.CTk):
         self.delete_button.grid(row = 3, column = 0, columnspan = 2, padx = (20, 0))
 
 
-        #### show employee database Frame ####
         self.admin_emp_tree     = ttk.Treeview(self.admin_employee_database_frame, columns = (1, 2, 3, 4, 5, 6, 7), show = "headings")
         self.admin_emp_tree.heading("#1", text = "ID")
         self.admin_emp_tree.heading("#2", text = "Name")
@@ -619,7 +578,6 @@ class MainApp(ctk.CTk):
         self.admin_emp_tree.column("#7", width = 90)
         self.admin_emp_tree.pack(fill = "both", expand = True)
 
-        #### show product database Frame ####
         self.admin_product_tree = ttk.Treeview(self.admin_product_database_frame, columns = (1, 2, 3, 4, 5, 6), show = "headings")
         self.admin_product_tree.heading("#1", text = "ID")
         self.admin_product_tree.heading("#2", text = "Name")
@@ -635,7 +593,6 @@ class MainApp(ctk.CTk):
         self.admin_product_tree.column("#6", width = 90)
         self.admin_product_tree.pack(fill = "both", expand = True)
 
-        #### sales report frame (admin) ####
         self.admin_today_label      = ctk.CTkLabel(self.admin_report_frame, text = "Today", font = ctk.CTkFont(size = 15, weight = "bold"))
         self.admin_today_label.grid(row = 0, column = 0, padx = 20, pady = (15, 5), sticky = "w")
         self.admin_month_label      = ctk.CTkLabel(self.admin_report_frame, text = "This month", font = ctk.CTkFont(size = 15, weight = "bold"))
@@ -663,7 +620,6 @@ class MainApp(ctk.CTk):
         self.admin_best_tree.column("#3", width = 180)
         self.admin_best_tree.grid(row = 3, column = 0, columnspan = 2, padx = 20, pady = (0, 15), sticky = "nsew")
 
-        #### audit log frame (admin) ####
         self.admin_audit_tree = ttk.Treeview(self.admin_audit_frame, columns = (1, 2, 3, 4, 5, 6, 7, 8), show = "headings")
         self.admin_audit_tree.heading("#1", text = "ID")
         self.admin_audit_tree.heading("#2", text = "Action")
@@ -683,7 +639,6 @@ class MainApp(ctk.CTk):
         self.admin_audit_tree.column("#8", width = 125)
         self.admin_audit_tree.pack(fill = "both", expand = True)
 
-        #### low stock frame (admin) ####
         self.admin_low_stock_label  = ctk.CTkLabel(self.admin_low_stock_frame, text = "Products that need reordering", font = ctk.CTkFont(size = 15, weight = "bold"))
         self.admin_low_stock_label.grid(row = 0, column = 0, columnspan = 2, padx = 20, pady = 15, sticky = "w")
         self.admin_low_stock_tree   = ttk.Treeview(self.admin_low_stock_frame, columns = (1, 2, 3, 4), show = "headings", height = 13)
@@ -700,12 +655,6 @@ class MainApp(ctk.CTk):
         self.admin_low_stock_refresh.grid(row = 2, column = 0, columnspan = 2, pady = 15)
 
 
-
-
-
-
-        #### Employee dashboard frame widgets ####
-        """ Employee Dashboard (Left Frame) """
         self.left_main_label    = ctk.CTkLabel(self.employee_left_frame, 
                                             text     = "   Employee Dashboard",
                                             font     = ctk.CTkFont(size = 15),
@@ -794,7 +743,6 @@ class MainApp(ctk.CTk):
                                             text = "Back",
                                             font = ctk.CTkFont(size = 15, weight = "bold"),
                                             command = self.back_to_signin_employee)
-        # self.back_button.grid(row = 6, column = 0)
         self.switch_appearance      = ctk.CTkSwitch(self.employee_left_frame, 
                                             text = "Dark Mode", 
                                             onvalue = 1,
@@ -803,7 +751,6 @@ class MainApp(ctk.CTk):
         self.switch_appearance.grid(row = 9, column = 0, padx = 20, pady = 20, sticky = "s")
 
 
-        #### Add Product Frame ####
         self.space              = ctk.CTkLabel(self.employee_add_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2)
         self.product_name_label = ctk.CTkLabel(self.employee_add_frame, text = "Product name")
@@ -848,7 +795,6 @@ class MainApp(ctk.CTk):
         self.add_button.grid(row = 9, column = 0, columnspan = 2, padx = (40, 0), pady = (40, 30))
 
 
-        #### Update Product Frame ####
         self.space              = ctk.CTkLabel(self.employee_update_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2)
         self.product_code_label = ctk.CTkLabel(self.employee_update_frame, text = "Product Code")
@@ -893,7 +839,6 @@ class MainApp(ctk.CTk):
         self.update_button.grid(row = 7, column = 0, columnspan = 2, padx = (40, 0), pady = (15, 30))
 
 
-        #### Delete Product Frame ####
         self.space              = ctk.CTkLabel(self.employee_delete_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2)
         self.product_code_label = ctk.CTkLabel(self.employee_delete_frame, text = "Product Code")
@@ -908,9 +853,6 @@ class MainApp(ctk.CTk):
         self.delete_button.grid(row = 3, column = 0, columnspan = 2, padx = (40, 0), pady = (0, 30))
 
 
-
-        #### show product database frame ####
-        #### treeview ####
         self.selcet_label       = ctk.CTkLabel(self.employee_database_frame, text = "Select product")
         self.selcet_label.grid(row = 0, column = 0, pady = 20)
         self.ID_entry           = ctk.CTkEntry(self.employee_database_frame, width = 150, placeholder_text = "ID")
@@ -932,9 +874,7 @@ class MainApp(ctk.CTk):
         self.emp_product_tree.column("#5", width = 230)
         self.emp_product_tree.column("#6", width = 90)
         self.emp_product_tree.grid(row = 1, column = 0, columnspan = 3, sticky = ctk.NSEW)
-        # self.emp_product_tree.pack(fill = ctk.BOTH, expand = True)
 
-        #### sale frame ####
         self.space                  = ctk.CTkLabel(self.employee_sale_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2, pady = 20)
         self.sale_product_label     = ctk.CTkLabel(self.employee_sale_frame, text = "Product code")
@@ -957,7 +897,6 @@ class MainApp(ctk.CTk):
                                                 command = self.sell_product_action)
         self.sell_button.grid(row = 4, column = 0, columnspan = 2, padx = (40, 0), pady = (20, 30))
 
-        #### sales report frame (employee) ####
         self.employee_today_label      = ctk.CTkLabel(self.employee_report_frame, text = "Today", font = ctk.CTkFont(size = 15, weight = "bold"))
         self.employee_today_label.grid(row = 0, column = 0, padx = 20, pady = (15, 5), sticky = "w")
         self.employee_month_label      = ctk.CTkLabel(self.employee_report_frame, text = "This month", font = ctk.CTkFont(size = 15, weight = "bold"))
@@ -985,7 +924,6 @@ class MainApp(ctk.CTk):
         self.employee_best_tree.column("#3", width = 180)
         self.employee_best_tree.grid(row = 3, column = 0, columnspan = 2, padx = 20, pady = (0, 15), sticky = "nsew")
 
-        #### low stock frame (employee) ####
         self.employee_low_stock_label  = ctk.CTkLabel(self.employee_low_stock_frame, text = "Products that need reordering", font = ctk.CTkFont(size = 15, weight = "bold"))
         self.employee_low_stock_label.grid(row = 0, column = 0, columnspan = 2, padx = 20, pady = 15, sticky = "w")
         self.employee_low_stock_tree   = ttk.Treeview(self.employee_low_stock_frame, columns = (1, 2, 3, 4), show = "headings", height = 13)
@@ -1000,12 +938,6 @@ class MainApp(ctk.CTk):
         self.employee_low_stock_tree.grid(row = 1, column = 0, columnspan = 2, padx = 20, sticky = "nsew")
         self.employee_low_stock_refresh = ctk.CTkButton(self.employee_low_stock_frame, text = "Refresh", width = 120, command = self.refresh_low_stock_trees)
         self.employee_low_stock_refresh.grid(row = 2, column = 0, columnspan = 2, pady = 15)
-
-
-
-
-    """ Sign In Functions """
-
 
 
     def on_sign_in(self):
@@ -1057,7 +989,6 @@ class MainApp(ctk.CTk):
                 if password_hash:
                     signed_in = verify_password(self.password, password_hash)
                 elif old_password is not None and str(self.password) == str(old_password):
-                    # database from before the hashing change
                     cursor.execute('UPDATE Admin SET password_hash = ? WHERE Admin_User_Name = ?',
                                    [hash_password(self.password), 'admin'])
                     conn.commit()
@@ -1065,7 +996,7 @@ class MainApp(ctk.CTk):
             conn.close()
 
             if signed_in:
-                self.admin = admin_role()   # singlton  
+                self.admin = admin_role()   # singleton  
 
                 self.current_role = "Admin"
                 self.signin_form.destroy()
@@ -1079,7 +1010,6 @@ class MainApp(ctk.CTk):
             CTkMessagebox(title = "Failed", message = "Not Found")
 
 
-    """ admin dashboard functions """
     def show_admin_dashboard(self):
         self.admin_dashboard_frame.grid_rowconfigure(0, weight = 1)
         self.admin_dashboard_frame.grid_columnconfigure(1, weight = 1)
@@ -1096,14 +1026,12 @@ class MainApp(ctk.CTk):
             self.admin_add_employee_frame.grid_forget()
 
         if frame_name == "update employee":
-            # print("show update frame")
             self.admin_update_emp_frame.grid(row = 0, column = 1, sticky = ctk.NSEW)
             self.admin_update_emp_frame.grid_columnconfigure((0, 1), weight = 1)
         else:
             self.admin_update_emp_frame.grid_forget()
 
         if frame_name == "delete employee":
-            # print("show delete frame")
             self.admin_delete_emp_frame.grid(row = 0, column = 1, sticky = ctk.NSEW)
             self.admin_delete_emp_frame.grid_columnconfigure((0, 1), weight = 1)
         else:
@@ -1273,8 +1201,6 @@ class MainApp(ctk.CTk):
         self.signin_form.place(relx = 0.5, rely = 0.5, anchor = "center")
 
 
-
-    """ employee dashboard functions """
     def show_employee_dashboard(self):
         self.employee_dashboard_frame.grid_rowconfigure(0, weight = 1)
         self.employee_dashboard_frame.grid_columnconfigure(1, weight = 1)
@@ -1285,14 +1211,12 @@ class MainApp(ctk.CTk):
 
     def change_dashboard_frame(self, frame_name):
         if frame_name == "add":
-            # print("show add frame")
             self.employee_add_frame.grid(row = 0, column = 1, sticky = ctk.NSEW)
             self.employee_add_frame.grid_columnconfigure((0, 1), weight = 1)
         else:
             self.employee_add_frame.grid_forget()
 
         if frame_name == "update":
-            # print("show update frame")
             self.employee_update_frame.grid(row = 0, column = 1, sticky = ctk.NSEW)
             self.employee_update_frame.grid_columnconfigure((0, 1), weight = 1)
         else:
@@ -1365,7 +1289,6 @@ class MainApp(ctk.CTk):
         conn        = sqlite3.connect(DB_PATH)
         cursor      = conn.cursor()
 
-        # get employee id
         cursor.execute('SELECT * FROM Employee WHERE User_Name = ?', [self.user_name])
         rows = cursor.fetchall()
         self.employee_id = rows[0][0]
@@ -1393,7 +1316,6 @@ class MainApp(ctk.CTk):
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
 
-        # get employee id
         cursor.execute('SELECT * FROM Employee WHERE User_Name = ?', [self.user_name])
         rows = cursor.fetchall()
         self.employee_id = rows[0][0]
@@ -1484,8 +1406,6 @@ class MainApp(ctk.CTk):
         self.signin_form.place(relx = 0.5, rely = 0.5, anchor = "center")
 
 
-    """ sales, reports, audit log and low stock functions """
-
     def show_sale_product_info(self, event = None):
         product_id = self.sale_product_entry.get().strip()
         if not product_id:
@@ -1521,7 +1441,6 @@ class MainApp(ctk.CTk):
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
 
-        # get employee id
         cursor.execute('SELECT Emp_Id FROM Employee WHERE User_Name = ?', [self.user_name])
         rows = cursor.fetchall()
         if not rows:

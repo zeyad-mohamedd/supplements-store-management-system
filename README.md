@@ -158,20 +158,20 @@ The SQL is in [`database/schema.sql`](database/schema.sql). The app creates the 
 
 ```
 supplements-store-management-system/
-├── src/
-│   └── main.py            # Application: UI, roles, database access
-├── assets/
-│   ├── icons/             # Light and dark UI icons
-│   └── logo.ico           # Application icon
-├── database/
-│   ├── schema.sql         # Table definitions and admin seed
-│   └── migrate_passwords.py  # One-time migration: plain passwords to bcrypt hashes
-├── screenshots/           # App screenshots used in this README
-├── docs/
-│   └── erd.png            # Entity relationship diagram
-├── requirements.txt
-├── .gitignore
-└── README.md
+|-- src/
+|   `-- main.py            # Application: UI, roles, database access
+|-- assets/
+|   |-- icons/             # Light and dark UI icons
+|   `-- logo.ico           # Application icon
+|-- database/
+|   |-- schema.sql         # Table definitions and admin seed
+|   `-- migrate_passwords.py  # One-time migration: plain passwords to bcrypt hashes
+|-- screenshots/           # App screenshots used in this README
+|-- docs/
+|   `-- erd.png            # Entity relationship diagram
+|-- requirements.txt
+|-- .gitignore
+`-- README.md
 ```
 
 ## Getting started
