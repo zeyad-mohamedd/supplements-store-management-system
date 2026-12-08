@@ -6,7 +6,7 @@ Built as my Software Engineering course project (third year, Computer & Control 
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue) ![customtkinter](https://img.shields.io/badge/UI-customtkinter-1f6aa5) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57)
 
-![Demo of the app: sign in, add an employee, add a product, dark mode](assets/15-demo.gif)
+![Demo of the app: sign in with the low stock alert, add a product, sell one and see the stock drop, a refused sale, the sales report, the audit log and the low stock list](assets/15-demo.gif)
 
 ## Table of contents
 
@@ -114,6 +114,28 @@ Everything runs locally. Data is stored in a single SQLite file that the app cre
 ![Product database view](screenshots/16_employee_show_database.png)
 
 *16 Product Database View. The full product table read directly from SQLite.*
+
+### Sales, reports and low stock
+
+![Low stock alert at sign-in](screenshots/20_signin_low_stock_alert.png)
+
+*20 Low Stock Alert. The products that reached their minimum quantity, shown right after sign-in.*
+
+![New sale](screenshots/21_employee_sale.png)
+
+*21 New Sale. Product code and quantity, with the product name, price and stock shown before the sale is saved.*
+
+![Sales report](screenshots/22_sales_report.png)
+
+*22 Sales Report. Today's and this month's totals, today's invoices, and the best-selling products.*
+
+![Audit log](screenshots/23_admin_audit_log.png)
+
+*23 Audit Log. Every add, update, delete and sale, with the user, the role and the time.*
+
+![Low stock list](screenshots/24_low_stock_list.png)
+
+*24 Low Stock List. The products that need reordering, with their quantity and their minimum quantity.*
 
 ### Dark mode
 
