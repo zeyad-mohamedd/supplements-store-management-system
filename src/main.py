@@ -152,6 +152,22 @@ def now_stamp():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def read_number_field(text, field_name):
+    """Read a number out of an entry box.
+
+    The ID boxes are plain text so they can be cleared and retyped, which an
+    IntVar cannot do (it throws a TclError traceback on an empty value).
+    Returns (number, None) when the text is a number, or (None, message).
+    """
+    value = str(text).strip()
+    if value == "":
+        return None, f"please enter the {field_name}"
+    try:
+        return int(value), None
+    except ValueError:
+        return None, f"the {field_name} must be a number"
+
+
 def log_action(cursor, action, table_name, record_id, details, user_name, user_role):
     """Write one audit log row. Call it inside the same transaction as the change it records."""
     cursor.execute(
@@ -538,7 +554,7 @@ class MainApp(ctk.CTk):
         self.space.grid(row = 0, column = 0, columnspan = 2, pady = 30)
         self.employee_id_label      = ctk.CTkLabel(self.admin_update_emp_frame, text = "Employee ID")
         self.employee_id_label.grid(row = 1, column = 0, padx = (0, 100))
-        self.emp_id = ctk.IntVar()
+        self.emp_id = ctk.StringVar()
         self.employee_id_entry      = ctk.CTkEntry(self.admin_update_emp_frame, 
                                                 width = 230, 
                                                 textvariable = self.emp_id)
@@ -573,7 +589,7 @@ class MainApp(ctk.CTk):
         #### Delete employee Frame ####
         self.space                  = ctk.CTkLabel(self.admin_delete_emp_frame, text = "")
         self.space.grid(row = 0, column = 0, columnspan = 2, pady = 50)
-        self.emp_id_del = ctk.IntVar()
+        self.emp_id_del = ctk.StringVar()
         self.employee_id_entry      = ctk.CTkEntry(self.admin_delete_emp_frame, 
                                                 width = 230, 
                                                 textvariable = self.emp_id_del,
@@ -837,7 +853,7 @@ class MainApp(ctk.CTk):
         self.space.grid(row = 0, column = 0, columnspan = 2)
         self.product_code_label = ctk.CTkLabel(self.employee_update_frame, text = "Product Code")
         self.product_code_label.grid(row = 1, column = 0, padx = (0, 100))
-        self.prod_code_update = ctk.IntVar()
+        self.prod_code_update = ctk.StringVar()
         self.product_code_entry = ctk.CTkEntry(self.employee_update_frame, 
                                                 width = 230, 
                                                 textvariable = self.prod_code_update)
@@ -1173,7 +1189,10 @@ class MainApp(ctk.CTk):
         CTkMessagebox(title = "Success ", message = "Employee added successfully")
 
     def admin_update_employee(self):
-        employee_id         = self.emp_id.get()
+        employee_id, error = read_number_field(self.emp_id.get(), "employee id")
+        if error:
+            CTkMessagebox(title = "Failed ", message = error)
+            return
         employee_username   = self.emp_user.get()
         employee_password   = self.emp_pass.get()
         employee_salary     = self.emp_sal.get()
@@ -1204,7 +1223,10 @@ class MainApp(ctk.CTk):
         conn.close()
 
     def admin_delete_employee(self):
-        employee_id         = self.emp_id_del.get()
+        employee_id, error = read_number_field(self.emp_id_del.get(), "employee id")
+        if error:
+            CTkMessagebox(title = "Failed", message = error)
+            return
         self.emp_id_del.set("")
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
@@ -1359,7 +1381,10 @@ class MainApp(ctk.CTk):
         CTkMessagebox(title = "Success", message = "Product added successfully")
 
     def update_product(self):
-        prod_id     = self.prod_code_update.get()
+        prod_id, error = read_number_field(self.prod_code_update.get(), "product code")
+        if error:
+            CTkMessagebox(title = "Failed", message = error)
+            return
         prod_name   = self.prod_name_update.get()
         prod_price  = self.prod_price_update.get()
         prod_desc   = self.product_desc_text.get()
