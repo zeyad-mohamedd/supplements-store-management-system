@@ -1,6 +1,6 @@
 # Supplements Store Management System
 
-A desktop store management system for a supplements store, built with Python, customtkinter and SQLite. It has separate admin and employee sign-in, full CRUD for employees and products, and a light/dark theme switch.
+A desktop store management system for a supplements store, built with Python, customtkinter and SQLite. It has separate admin and employee sign-in, full CRUD for employees and products, sales with invoices that deduct stock, an audit log of every change, sales reports, low stock alerts, bcrypt-hashed passwords, and a light/dark theme switch.
 
 Built as my Software Engineering course project (third year, Computer & Control Systems Engineering).
 
@@ -23,6 +23,8 @@ Built as my Software Engineering course project (third year, Computer & Control 
 
 The application models how a small supplements store is run day to day. An **admin** manages the staff accounts. **Employees** sign in with the account the admin created for them and manage the product catalogue. Every product is linked to the employee who handled it and to the admin account behind the store, so each record can be traced.
 
+Products are sold from the employee dashboard. A sale writes an invoice and a sale row and deducts the quantity from the stock in one transaction, so a sale that asks for more than the store has is refused and nothing is written. Every add, update, delete and sale is recorded in an audit log with the user name, the role and the time. Each product carries a minimum quantity: when its quantity reaches that minimum or goes below it, the app shows an alert at sign-in and lists the product under low stock. Both roles can open the sales report and the low stock list; the audit log is on the admin side.
+
 Everything runs locally. Data is stored in a single SQLite file that the app creates on first launch.
 
 ## Features
@@ -34,7 +36,10 @@ Everything runs locally. Data is stored in a single SQLite file that the app cre
 - **Update employee**: change an employee's username, password and salary by employee ID.
 - **Delete employee** by employee ID.
 - **Show employees**: full employee table.
-- **Show products**: read-only view of every product in the store.
+- **Show products**: read-only view of every product in the store, with its minimum quantity.
+- **Sales report**: today's and this month's sales, the invoices behind today's sales, and the best-selling products.
+- **Audit log**: every add, update, delete and sale, with who did it, their role and when.
+- **Low stock alert**: the products that reached their minimum quantity and need reordering.
 
 ### Employee
 
@@ -43,11 +48,14 @@ Everything runs locally. Data is stored in a single SQLite file that the app cre
 - **Update product** by product code: name, price and description.
 - **Delete product** by product code.
 - **Show database**: the full products table, plus search by product ID.
+- **New sale**: sell a quantity of a product by its code. The stock is deducted, an invoice is created, and the sale is refused when the stock is not enough.
+- **Sales report**: today's and this month's sales, the invoices behind today's sales, and the best-selling products.
+- **Low stock alert**: the products that need reordering, with their quantity and minimum quantity.
 
 ### General
 
-- Login is validated against the Admin and Employee tables.
-- Confirmation dialogs after every add, update and delete.
+- Login is validated against the Admin and Employee tables, with the entered password checked against the stored bcrypt hash.
+- Confirmation dialogs after every add, update and delete, and a low stock alert when products need reordering.
 - Light and dark theme switch on every dashboard.
 - Single-window UI with a left navigation panel for each role.
 
@@ -124,21 +132,27 @@ Everything runs locally. Data is stored in a single SQLite file that the app cre
 | Language | Python 3 |
 | UI | [customtkinter](https://github.com/TomSchimansky/CustomTkinter), CTkMessagebox, tkinter `ttk.Treeview` for tables |
 | Images | Pillow |
+| Passwords | [bcrypt](https://pypi.org/project/bcrypt/) |
 | Database | SQLite via the standard `sqlite3` module |
 
 ## Database schema
 
-Three tables: `Admin`, `Employee` and `Products`. All relationships are one-to-many.
+Six tables: `Admin`, `Employee`, `Products`, `Invoices`, `Sales` and `Audit_Log`. All relationships are one-to-many.
 
 ![Entity relationship diagram](docs/erd.png)
 
 | Table | Columns | Keys |
 | --- | --- | --- |
-| `Admin` | `Admin_User_Name` TEXT, `Password_Admin` INTEGER | PK `Password_Admin` |
-| `Employee` | `Emp_Id`, `Name`, `Country`, `City`, `User_Name`, `Password`, `Salary`, `Password_Admin` | PK `Emp_Id`, FK `Password_Admin` to `Admin` |
-| `Products` | `Product_Id`, `Product_Name`, `Price`, `Quantity`, `Description`, `Emp_Id`, `Password_Admin` | PK `Product_Id`, FK `Emp_Id` to `Employee`, FK `Password_Admin` to `Admin` |
+| `Admin` | `Admin_User_Name` TEXT, `Password_Admin` INTEGER, `password_hash` TEXT | PK `Password_Admin` |
+| `Employee` | `Emp_Id`, `Name`, `Country`, `City`, `User_Name`, `Password`, `Salary`, `Password_Admin`, `password_hash` | PK `Emp_Id`, FK `Password_Admin` to `Admin` |
+| `Products` | `Product_Id`, `Product_Name`, `Price`, `Quantity`, `Description`, `Emp_Id`, `Password_Admin`, `Min_Quantity` | PK `Product_Id`, FK `Emp_Id` to `Employee`, FK `Password_Admin` to `Admin` |
+| `Invoices` | `Invoice_Id`, `Invoice_Date`, `Emp_Id`, `Total_Amount` | PK `Invoice_Id`, FK `Emp_Id` to `Employee` |
+| `Sales` | `Sale_Id`, `Invoice_Id`, `Product_Id`, `Product_Name`, `Quantity`, `Unit_Price`, `Total_Price`, `Sale_Date`, `Emp_Id` | PK `Sale_Id`, FK `Invoice_Id` to `Invoices`, FK `Product_Id` to `Products`, FK `Emp_Id` to `Employee` |
+| `Audit_Log` | `Audit_Id`, `Action`, `Table_Name`, `Record_Id`, `Details`, `User_Name`, `User_Role`, `Action_Time` | PK `Audit_Id` |
 
-The SQL is in [`database/schema.sql`](database/schema.sql). The app creates the database and seeds a demo admin account on first run.
+The admin row keeps `Password_Admin` as the account id that the employee and product rows point to; the password itself is checked against `password_hash`. The plain `Password` column of `Employee` is kept for the old schema and stays empty.
+
+The SQL is in [`database/schema.sql`](database/schema.sql). The app creates the database and seeds a demo admin account on first run. On every start it also adds any table or column a newer version needs, so a database from an older version keeps its rows and is upgraded in place.
 
 ## Project structure
 
@@ -150,7 +164,8 @@ supplements-store-management-system/
 │   ├── icons/             # Light and dark UI icons
 │   └── logo.ico           # Application icon
 ├── database/
-│   └── schema.sql         # Table definitions and admin seed
+│   ├── schema.sql         # Table definitions and admin seed
+│   └── migrate_passwords.py  # One-time migration: plain passwords to bcrypt hashes
 ├── screenshots/           # App screenshots used in this README
 ├── docs/
 │   └── erd.png            # Entity relationship diagram
@@ -175,14 +190,22 @@ pip install -r requirements.txt
 python src/main.py
 ```
 
-On first launch the app creates `database/Test_dbbb.db` and seeds the demo admin account, **username `admin`, password `123`**. Sign in as admin, add an employee, then sign out and sign in as that employee to manage products.
+On first launch the app creates `database/Test_dbbb.db` and seeds the demo admin account, **username `admin`, password `123`**. Sign in as admin, add an employee, then sign out and sign in as that employee to manage products and sell them.
+
+A database from an older version of the app is upgraded the first time it opens, and the first successful sign-in of each account replaces its plain password with a hash. To convert every account at once, run the one-time migration script:
+
+```bash
+python database/migrate_passwords.py
+```
 
 ## Notes on the code
 
 - Icon paths are resolved relative to the project folder, so the app runs from any machine. The database path is resolved the same way.
 - The `sys._MEIPASS` lookup used for PyInstaller builds was corrected.
 - An unused import was removed.
-- Passwords are stored as plain text. This is a coursework project, not production software. Hashing passwords would be the first thing to add.
+- Passwords are hashed with bcrypt in a `password_hash` column; the plain `Password` column of `Employee` is emptied. Sign-in compares the entered password with `bcrypt.checkpw`. Accounts that still hold a plain password are converted on their first successful sign-in, and `database/migrate_passwords.py` converts them all in one go.
+- A sale, its invoice and its audit row are written in one transaction, and the stock is deducted with a guarded `UPDATE ... WHERE Quantity >= ?`, so the stock can never go below zero.
+- This is still a coursework project: the connection settings, the roles and the rest of the design are unchanged.
 
 ## Author
 
