@@ -1,4 +1,4 @@
-# Supplements Store Management System
+# 🚀 Supplements Store Management System
 
 A desktop store management system for a supplements store, built with Python, customtkinter and SQLite. It has separate admin and employee sign-in, full CRUD for employees and products, sales with invoices that deduct stock, an audit log of every change, sales reports, low stock alerts, bcrypt-hashed passwords, and a light/dark theme switch.
 
@@ -8,7 +8,7 @@ Built as my Software Engineering course project (third year, Computer & Control 
 
 ![Demo of the app: sign in with the low stock alert, add a product, sell one and see the stock drop, a refused sale, the sales report, the audit log and the low stock list](assets/15-demo.gif)
 
-## Table of contents
+## 📑 Table of contents
 
 - [Overview](#overview)
 - [Features](#features)
@@ -19,7 +19,7 @@ Built as my Software Engineering course project (third year, Computer & Control 
 - [Getting started](#getting-started)
 - [Notes on the code](#notes-on-the-code)
 
-## Overview
+## 📖 Overview
 
 The application models how a small supplements store is run day to day. An **admin** manages the staff accounts. **Employees** sign in with the account the admin created for them and manage the product catalogue. Every product is linked to the employee who handled it and to the admin account behind the store, so each record can be traced.
 
@@ -27,7 +27,7 @@ Products are sold from the employee dashboard. A sale writes an invoice and a sa
 
 Everything runs locally. Data is stored in a single SQLite file that the app creates on first launch.
 
-## Features
+## ✨ Features
 
 ### Admin
 
@@ -59,7 +59,7 @@ Everything runs locally. Data is stored in a single SQLite file that the app cre
 - Light and dark theme switch on every dashboard.
 - Single-window UI with a left navigation panel for each role.
 
-## Screenshots
+## 📸 Screenshots
 
 ### Sign in
 
@@ -147,7 +147,7 @@ Everything runs locally. Data is stored in a single SQLite file that the app cre
 
 *19 Dark Mode, Database View. The product database view in dark theme.*
 
-## Tech stack
+## 🛠️ Tech stack
 
 | Layer | Technology |
 | --- | --- |
@@ -157,7 +157,7 @@ Everything runs locally. Data is stored in a single SQLite file that the app cre
 | Passwords | [bcrypt](https://pypi.org/project/bcrypt/) |
 | Database | SQLite via the standard `sqlite3` module |
 
-## Database schema
+## 🗂️ Database schema
 
 Six tables: `Admin`, `Employee`, `Products`, `Invoices`, `Sales` and `Audit_Log`. All relationships are one-to-many.
 
@@ -176,7 +176,7 @@ The admin row keeps `Password_Admin` as the account id that the employee and pro
 
 The SQL is in [`database/schema.sql`](database/schema.sql). The app creates the database and seeds a demo admin account on first run. On every start it also adds any table or column a newer version needs, so a database from an older version keeps its rows and is upgraded in place.
 
-## Project structure
+## 📁 Project structure
 
 ```
 supplements-store-management-system/
@@ -196,7 +196,7 @@ supplements-store-management-system/
 `-- README.md
 ```
 
-## Getting started
+## ⚙️ Getting started
 
 Requirements: Python 3.9 or newer with tkinter (included in the standard Windows and macOS installers).
 
@@ -220,7 +220,7 @@ A database from an older version of the app is upgraded the first time it opens,
 python database/migrate_passwords.py
 ```
 
-## Notes on the code
+## 📝 Notes on the code
 
 - Icon paths are resolved relative to the project folder, so the app runs from any machine. The database path is resolved the same way.
 - The `sys._MEIPASS` lookup used for PyInstaller builds was corrected.
@@ -229,7 +229,7 @@ python database/migrate_passwords.py
 - A sale, its invoice and its audit row are written in one transaction, and the stock is deducted with a guarded `UPDATE ... WHERE Quantity >= ?`, so the stock can never go below zero.
 - This is still a coursework project: the connection settings, the roles and the rest of the design are unchanged.
 
-## Author
+## 👤 Author
 
 Ziad Mohamed, Computer & Control Systems Engineering graduate (2025).
 
